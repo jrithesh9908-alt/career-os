@@ -61,4 +61,42 @@ export function createCareerLimiter({
     },
   };
 }
+
+/** Lightweight fixed-window limiter for non-AI public API requests. */
+export function createPeerRateLimiter({
+  peerPerMinute = 180,
+  maxEntries = 5000,
+} = {}) {
+  const peers = new Map<string, { count: number; reset: number }>();
+
+  return {
+    check(peer: string) {
+      const now = Date.now();
+      if (peers.size >= maxEntries) {
+        for (const [id, value] of Array.from(peers)) {
+          if (value.reset < now) peers.delete(id);
+        }
+      }
+
+      const key = createHash("sha256").update(peer).digest("hex");
+      const bucket = peers.get(key);
+      if (bucket && bucket.reset > now && bucket.count >= peerPerMinute)
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message: "Too many workspace requests. Please try again in a minute.",
+        });
+
+      if (!bucket && peers.size >= maxEntries)
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message: "The service is busy. Please try again in a minute.",
+        });
+
+      peers.set(key, {
+        count: bucket && bucket.reset > now ? bucket.count + 1 : 1,
+        reset: bucket && bucket.reset > now ? bucket.reset : now + 60_000,
+      });
+    },
+  };
+}
 export const careerLimiter = createCareerLimiter();

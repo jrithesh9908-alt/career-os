@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCareerLimiter } from "./careerLimits";
+import { createCareerLimiter, createPeerRateLimiter } from "./careerLimits";
 
 describe("server-controlled career AI limits", () => {
   it("cannot be bypassed by changing workspace identifiers", () => {
@@ -22,5 +22,12 @@ describe("server-controlled career AI limits", () => {
     limiter.acquire("peer-a")();
     limiter.acquire("peer-b")();
     expect(() => limiter.acquire("new-peer")).toThrow(/today/);
+  });
+  it("bounds non-AI public requests per network peer", () => {
+    const limiter = createPeerRateLimiter({ peerPerMinute: 2 });
+    limiter.check("same-server-peer");
+    limiter.check("same-server-peer");
+    expect(() => limiter.check("same-server-peer")).toThrow(/workspace requests/);
+    expect(() => limiter.check("different-peer")).not.toThrow();
   });
 });

@@ -12,3 +12,7 @@ Start with the Webdev skill's default-template guide. Platform login, storage, p
 `server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
 
 Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+
+## Security
+
+The app applies browser security headers, bounds request bodies, rate-limits anonymous workspace synchronization and Orbit AI, validates persisted state and external project URLs, disables API caching, and restricts Vite development hosts. CAREER OS remains a public anonymous experience by design; workspace data should not contain highly sensitive information. See [`SECURITY.md`](./SECURITY.md) before deploying or publishing the source.

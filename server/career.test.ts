@@ -47,6 +47,25 @@ describe("career workspace", () => {
       })
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
+  it("rejects project links that embed credentials", async () => {
+    await expect(
+      caller.career.save({
+        workspace: randomUUID(),
+        state: {
+          ...initialState,
+          projects: [
+            {
+              id: "project-1",
+              title: "Example",
+              description: "A project",
+              url: "https://student:password@example.com/project",
+              tags: ["web"],
+            },
+          ],
+        },
+      })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
   it("saves validated state with an upsert", async () => {
     const onDuplicateKeyUpdate = vi.fn().mockResolvedValue({});
     const values = vi.fn(() => ({ onDuplicateKeyUpdate }));

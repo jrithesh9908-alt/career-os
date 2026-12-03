@@ -10,7 +10,9 @@ export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
     middlewareMode: true,
     hmr: { server },
-    allowedHosts: true as const,
+    // Keep the preview allowlist from vite.config.ts; accepting every Host
+    // header enables DNS-rebinding-style access to the dev server.
+    allowedHosts: viteConfig.server?.allowedHosts,
   };
 
   const vite = await createViteServer({
